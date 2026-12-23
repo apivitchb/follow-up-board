@@ -177,3 +177,11 @@
 - **Summary:** เพิ่มแถบแสดงชื่อผู้ใช้เมื่อ Log-in และปุ่มออกจากระบบ (Log-out แล้วพากลับไปหน้า `/sign-in`) ใน `Sidebar`
 - **Created:** ไม่มี
 - **Modified:** `src/components/Sidebar.tsx`, `docs/step.md`
+
+---
+
+## Check-point 14 — Implement Route Access Protection & Per-User Supabase Contact CRUD
+- **Date:** 2026-12-23 19:38
+- **Summary:** จัดการสิทธิ์การเข้าถึงตาม `docs/spec.md` (บังคับ Log-in ก่อนเข้าหน้าภายในด้วย Next.js 16 `proxy.ts` + server session guards, ตั้งค่า `<Suspense>` รองรับ `cacheComponents`), สร้างตาราง `Contact` ผูก `userId` กับ `User` บน Supabase (`prisma db push` + `prisma generate`), และเชื่อมต่อ `/contacts` กับ `/dashboard` เข้ากับข้อมูลจริงของแต่ละผู้ใช้แทน Mock Data
+- **Created:** `src/proxy.ts`, `src/lib/session.ts`, `src/lib/contact-types.ts`, `src/actions/contacts.ts`
+- **Modified:** `docs/spec.md`, `prisma/schema.prisma`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/sign-in/page.tsx`, `src/app/sign-up/page.tsx`, `src/app/dashboard/page.tsx`, `src/app/contacts/page.tsx`, `src/components/Sidebar.tsx`, `src/components/DashboardClient.tsx`, `src/components/ContactsClient.tsx`, `src/components/ContactFormModal.tsx`, `docs/step.md` (และลบ `src/data/mockContacts.ts`, `src/data/mockDashboard.ts`)

@@ -8,30 +8,24 @@ import {
   type ContactChannel,
   type ContactFormValues,
   type ContactStatus,
-} from "@/data/mockContacts";
+} from "@/lib/contact-types";
 
 interface ContactFormModalProps {
   mode: "add" | "edit";
   initialContact?: Contact | null;
+  defaultDate: string;
+  isSaving?: boolean;
+  errorMessage?: string | null;
   onClose: () => void;
-  onSubmit: (values: ContactFormValues) => void;
+  onSubmit: (values: ContactFormValues) => Promise<void> | void;
 }
-
-const DEFAULT_VALUES: ContactFormValues = {
-  name: "",
-  company: "",
-  email: "",
-  phone: "",
-  channel: "Line",
-  interest: "",
-  status: "รายการใหม่",
-  followUpDate: "2026-12-23",
-  note: "",
-};
 
 export function ContactFormModal({
   mode,
   initialContact,
+  defaultDate,
+  isSaving = false,
+  errorMessage = null,
   onClose,
   onSubmit,
 }: ContactFormModalProps) {
@@ -48,13 +42,23 @@ export function ContactFormModal({
           followUpDate: initialContact.followUpDate,
           note: initialContact.note,
         }
-      : DEFAULT_VALUES
+      : {
+          name: "",
+          company: "",
+          email: "",
+          phone: "",
+          channel: "Line",
+          interest: "",
+          status: "รายการใหม่",
+          followUpDate: defaultDate,
+          note: "",
+        }
   );
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!form.name.trim()) return;
-    onSubmit({
+    if (!form.name.trim() || isSaving) return;
+    await onSubmit({
       ...form,
       name: form.name.trim(),
       company: form.company.trim(),
@@ -92,8 +96,9 @@ export function ContactFormModal({
           <button
             type="button"
             onClick={onClose}
+            disabled={isSaving}
             aria-label="ปิดหน้าต่าง"
-            className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-[120ms] ease-state-change cursor-pointer"
+            className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface disabled:opacity-50 transition-colors duration-[120ms] ease-state-change cursor-pointer"
           >
             <span className="material-symbols-outlined text-title-lg">
               close
@@ -103,11 +108,27 @@ export function ContactFormModal({
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="flex flex-col gap-gutter-md">
+          {errorMessage && (
+            <div
+              role="alert"
+              className="p-gutter-md rounded-default bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex items-center gap-gutter-sm font-body text-body-md"
+            >
+              <span
+                className="material-symbols-outlined text-title-lg shrink-0"
+                aria-hidden="true"
+              >
+                error
+              </span>
+              <span>{errorMessage}</span>
+            </div>
+          )}
+
           {/* Name & Company */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
             <label className="flex flex-col gap-gutter-xs">
               <span className="font-label text-label-md text-light-on-surface dark:text-dark-on-surface">
-                ชื่อ <span className="text-light-error dark:text-dark-error">*</span>
+                ชื่อ{" "}
+                <span className="text-light-error dark:text-dark-error">*</span>
               </span>
               <input
                 type="text"
@@ -259,15 +280,19 @@ export function ContactFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-[120ms] ease-state-change cursor-pointer"
+              disabled={isSaving}
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest disabled:opacity-50 transition-colors duration-[120ms] ease-state-change cursor-pointer"
             >
               <span className="font-label text-label-lg">ยกเลิก</span>
             </button>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-[120ms] ease-state-change cursor-pointer"
+              disabled={isSaving}
+              className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-[120ms] ease-state-change cursor-pointer"
             >
-              <span className="font-label text-label-lg">บันทึกข้อมูล</span>
+              <span className="font-label text-label-lg">
+                {isSaving ? "กำลังบันทึก..." : "บันทึกข้อมูล"}
+              </span>
             </button>
           </div>
         </form>

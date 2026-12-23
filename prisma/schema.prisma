@@ -22,8 +22,30 @@ model User {
   updatedAt     DateTime  @updatedAt
   sessions      Session[]
   accounts      Account[]
+  contacts      Contact[]
 
   @@map("user")
+}
+
+model Contact {
+  id           Int      @id @default(autoincrement())
+  name         String
+  company      String   @default("")
+  email        String   @default("")
+  phone        String   @default("")
+  channel      String   @default("Line")
+  interest     String   @default("")
+  status       String   @default("รายการใหม่")
+  followUpDate String
+  note         String   @default("")
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+  @@index([userId, followUpDate])
+  @@map("contact")
 }
 
 model Session {

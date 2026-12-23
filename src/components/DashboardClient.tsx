@@ -1,24 +1,25 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
+import { markContactDoneAction } from "@/actions/contacts";
 import type {
-  DashboardContact,
+  Contact,
+  ContactStatus,
   DashboardSummary,
-  FollowUpStatus,
-} from "@/data/mockDashboard";
+} from "@/lib/contact-types";
 
 interface DashboardClientProps {
   initialSummary: DashboardSummary;
-  initialFollowUps: DashboardContact[];
+  initialFollowUps: Contact[];
   todayDateLabel: string;
 }
 
-const STATUS_BADGE_STYLES: Record<FollowUpStatus, string> = {
-  follow_up:
+const STATUS_BADGE_STYLES: Record<ContactStatus, string> = {
+  รายการใหม่:
     "bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container",
-  waiting_reply: "bg-warning-container text-on-warning-container",
-  done: "bg-success-container text-on-success-container",
+  กำลังคุย: "bg-warning-container text-on-warning-container",
+  ปิดงาน: "bg-success-container text-on-success-container",
 };
 
 export function DashboardClient({
@@ -26,13 +27,58 @@ export function DashboardClient({
   initialFollowUps,
   todayDateLabel,
 }: DashboardClientProps) {
-  const [followUps, setFollowUps] =
-    useState<DashboardContact[]>(initialFollowUps);
-  const [doneCount, setDoneCount] = useState<number>(initialSummary.done);
+  const [followUps, setFollowUps] = useState<Contact[]>(initialFollowUps);
+  const [summary, setSummary] = useState<DashboardSummary>(initialSummary);
+  const [pendingId, setPendingId] = useState<number | null>(null);
 
-  function handleMarkDone(id: number) {
-    setFollowUps((prev) => prev.filter((item) => item.id !== id));
-    setDoneCount((prev) => prev + 1);
+  useEffect(() => {
+    setFollowUps(initialFollowUps);
+  }, [initialFollowUps]);
+
+  useEffect(() => {
+    setSummary(initialSummary);
+  }, [initialSummary]);
+
+  async function handleMarkDone(contact: Contact) {
+    if (pendingId !== null) return;
+    setPendingId(contact.id);
+
+    try {
+      const result = await markContactDoneAction(contact.id);
+      if (!result.ok) return;
+
+      setFollowUps((prev) => prev.filter((item) => item.id !== contact.id));
+      setSummary((prev) => ({
+        ...prev,
+        newCount:
+          contact.status === "รายการใหม่"
+            ? Math.max(0, prev.newCount - 1)
+            : prev.newCount,
+        inTalksCount:
+          contact.status === "กำลังคุย"
+            ? Math.max(0, prev.inTalksCount - 1)
+            : prev.inTalksCount,
+        closedCount: prev.closedCount + 1,
+      }));
+    } finally {
+      setPendingId(null);
+    }
+  }
+
+  function formatChannelDisplay(contact: Contact): string {
+    if (contact.channel === "Email" && contact.email) {
+      return contact.email;
+    }
+    if (contact.channel === "โทรศัพท์" && contact.phone) {
+      return contact.phone;
+    }
+    if (contact.email) {
+      return `${contact.channel} (${contact.email})`;
+    }
+    if (contact.phone) {
+      return `${contact.channel} (${contact.phone})`;
+    }
+    return contact.channel;
   }
 
   return (
@@ -46,7 +92,7 @@ export function DashboardClient({
         </div>
         <div className="flex items-center gap-gutter-sm">
           <Link
-            href="/contacts/new"
+            href="/contacts?new=1"
             className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-[120ms] ease-state-change"
           >
             <span
@@ -95,7 +141,7 @@ export function DashboardClient({
               </header>
               <div className="flex items-baseline gap-gutter-sm">
                 <p className="font-headline text-display-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">
-                  {initialSummary.total}
+                  {summary.total}
                 </p>
                 <span className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   รายชื่อ
@@ -103,11 +149,11 @@ export function DashboardClient({
               </div>
             </article>
 
-            {/* Follow-up Needed */}
+            {/* New Contacts */}
             <article className="h-full flex flex-col justify-between gap-gutter-sm p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
               <header className="flex items-center justify-between gap-gutter-sm">
                 <h3 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  ต้องติดตาม
+                  รายการใหม่
                 </h3>
                 <span
                   className="material-symbols-outlined text-title-lg text-light-primary dark:text-dark-primary"
@@ -118,7 +164,7 @@ export function DashboardClient({
               </header>
               <div className="flex items-baseline gap-gutter-sm">
                 <p className="font-headline text-display-lg tabular-nums text-light-primary dark:text-dark-primary">
-                  {initialSummary.followUp}
+                  {summary.newCount}
                 </p>
                 <span className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   รายชื่อ
@@ -126,11 +172,11 @@ export function DashboardClient({
               </div>
             </article>
 
-            {/* Waiting Reply */}
+            {/* In Talks */}
             <article className="h-full flex flex-col justify-between gap-gutter-sm p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
               <header className="flex items-center justify-between gap-gutter-sm">
                 <h3 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  รอตอบกลับ
+                  กำลังคุย
                 </h3>
                 <span
                   className="material-symbols-outlined text-title-lg text-warning"
@@ -141,7 +187,7 @@ export function DashboardClient({
               </header>
               <div className="flex items-baseline gap-gutter-sm">
                 <p className="font-headline text-display-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">
-                  {initialSummary.waitingReply}
+                  {summary.inTalksCount}
                 </p>
                 <span className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   รายชื่อ
@@ -149,11 +195,11 @@ export function DashboardClient({
               </div>
             </article>
 
-            {/* Completed */}
+            {/* Closed */}
             <article className="h-full flex flex-col justify-between gap-gutter-sm p-gutter-lg rounded-md bg-light-surface-container-low dark:bg-dark-surface-container-low border border-light-outline-variant dark:border-dark-outline-variant">
               <header className="flex items-center justify-between gap-gutter-sm">
                 <h3 className="font-label text-label-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                  ปิดดีล / สำเร็จ
+                  ปิดงาน
                 </h3>
                 <span
                   className="material-symbols-outlined text-title-lg text-success"
@@ -164,7 +210,7 @@ export function DashboardClient({
               </header>
               <div className="flex items-baseline gap-gutter-sm">
                 <p className="font-headline text-display-lg tabular-nums text-light-on-surface dark:text-dark-on-surface">
-                  {doneCount}
+                  {summary.closedCount}
                 </p>
                 <span className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
                   รายชื่อ
@@ -264,38 +310,39 @@ export function DashboardClient({
                             {contact.name}
                           </span>
                           <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                            {contact.company}
+                            {contact.company || "-"}
                           </span>
                         </div>
                       </td>
                       <td className="px-gutter-lg py-gutter-md font-label text-label-sm tabular-nums text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                        {contact.channel}
+                        {formatChannelDisplay(contact)}
                       </td>
                       <td className="px-gutter-lg py-gutter-md">
                         <span
                           className={`inline-flex items-center px-gutter-sm py-gutter-xs rounded-full font-label text-label-md whitespace-nowrap ${STATUS_BADGE_STYLES[contact.status]}`}
                         >
-                          {contact.statusLabel}
+                          {contact.status}
                         </span>
                       </td>
                       <td className="px-gutter-lg py-gutter-md font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant max-w-prose">
-                        {contact.note}
+                        {contact.note || "-"}
                       </td>
                       <td className="px-gutter-lg py-gutter-md text-right">
                         <div className="inline-flex items-center justify-end gap-gutter-xs">
                           <button
                             type="button"
-                            onClick={() => handleMarkDone(contact.id)}
-                            title="ทำเครื่องหมายว่าสำเร็จ"
-                            aria-label="ทำเครื่องหมายว่าสำเร็จ"
-                            className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-success transition-colors duration-[120ms] ease-state-change cursor-pointer"
+                            disabled={pendingId === contact.id}
+                            onClick={() => handleMarkDone(contact)}
+                            title="ทำเครื่องหมายว่าปิดงาน"
+                            aria-label="ทำเครื่องหมายว่าปิดงาน"
+                            className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-success disabled:opacity-50 transition-colors duration-[120ms] ease-state-change cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-title-lg">
                               check_circle
                             </span>
                           </button>
                           <Link
-                            href={`/contacts/${contact.id}/edit`}
+                            href={`/contacts?edit=${contact.id}`}
                             aria-label="แก้ไขข้อมูล"
                             className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-[120ms] ease-state-change"
                           >

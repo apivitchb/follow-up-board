@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { TODAY_DATE_LABEL } from "@/data/mockDashboard";
+import { formatThaiShortDate, getTodayBangkokISO } from "@/lib/contact-types";
 import { authClient } from "@/lib/auth-client";
 
 const NAV_ITEMS = [
@@ -26,6 +26,11 @@ export function Sidebar() {
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
+  const [todayLabel, setTodayLabel] = useState<string>("");
+
+  useEffect(() => {
+    setTodayLabel(formatThaiShortDate(getTodayBangkokISO()));
+  }, []);
 
   if (AUTH_ROUTES.includes(pathname)) {
     return null;
@@ -105,7 +110,7 @@ export function Sidebar() {
             รอบติดตามวันนี้
           </span>
           <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-            {TODAY_DATE_LABEL}
+            {todayLabel || "\u00A0"}
           </span>
         </div>
 

@@ -1,7 +1,12 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ContactFormModal } from "@/components/ContactFormModal";
+import {
+  createContactAction,
+  deleteContactAction,
+  updateContactAction,
+} from "@/actions/contacts";
 import {
   CONTACT_CHANNEL_OPTIONS,
   CONTACT_STATUS_OPTIONS,
@@ -10,10 +15,13 @@ import {
   type ContactChannel,
   type ContactFormValues,
   type ContactStatus,
-} from "@/data/mockContacts";
+} from "@/lib/contact-types";
 
 interface ContactsClientProps {
   initialContacts: Contact[];
+  todayISO: string;
+  initialOpenAdd?: boolean;
+  initialEditId?: number | null;
 }
 
 const STATUS_BADGE_STYLES: Record<ContactStatus, string> = {
@@ -23,7 +31,12 @@ const STATUS_BADGE_STYLES: Record<ContactStatus, string> = {
   ปิดงาน: "bg-success-container text-on-success-container",
 };
 
-export function ContactsClient({ initialContacts }: ContactsClientProps) {
+export function ContactsClient({
+  initialContacts,
+  todayISO,
+  initialOpenAdd = false,
+  initialEditId = null,
+}: ContactsClientProps) {
   const [contacts, setContacts] = useState<Contact[]>(initialContacts);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | ContactStatus>(
@@ -33,9 +46,25 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
     "all"
   );
 
-  const [modalMode, setModalMode] = useState<"add" | "edit" | null>(null);
-  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const initialEditTarget =
+    initialEditId !== null
+      ? initialContacts.find((c) => c.id === initialEditId) ?? null
+      : null;
+
+  const [modalMode, setModalMode] = useState<"add" | "edit" | null>(
+    initialEditTarget ? "edit" : initialOpenAdd ? "add" : null
+  );
+  const [editingContact, setEditingContact] = useState<Contact | null>(
+    initialEditTarget
+  );
   const [deletingContact, setDeletingContact] = useState<Contact | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setContacts(initialContacts);
+  }, [initialContacts]);
 
   const filteredContacts = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -57,39 +86,75 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
   }, [contacts, searchQuery, statusFilter, channelFilter]);
 
   function openAddModal() {
+    setActionError(null);
     setEditingContact(null);
     setModalMode("add");
   }
 
   function openEditModal(contact: Contact) {
+    setActionError(null);
     setEditingContact(contact);
     setModalMode("edit");
   }
 
   function closeModal() {
+    if (isSaving) return;
+    setActionError(null);
     setModalMode(null);
     setEditingContact(null);
   }
 
-  function handleSaveContact(values: ContactFormValues) {
-    if (modalMode === "edit" && editingContact) {
-      setContacts((prev) =>
-        prev.map((c) => (c.id === editingContact.id ? { ...c, ...values } : c))
-      );
-    } else {
-      setContacts((prev) => {
-        const nextId =
-          prev.length > 0 ? Math.max(...prev.map((c) => c.id)) + 1 : 1;
-        return [{ id: nextId, ...values }, ...prev];
-      });
+  async function handleSaveContact(values: ContactFormValues) {
+    setActionError(null);
+    setIsSaving(true);
+
+    try {
+      if (modalMode === "edit" && editingContact) {
+        const result = await updateContactAction(editingContact.id, values);
+        if (!result.ok) {
+          setActionError(result.error);
+          return;
+        }
+        setContacts((prev) =>
+          prev.map((c) => (c.id === result.data.id ? result.data : c))
+        );
+      } else {
+        const result = await createContactAction(values);
+        if (!result.ok) {
+          setActionError(result.error);
+          return;
+        }
+        setContacts((prev) => [result.data, ...prev]);
+      }
+
+      setModalMode(null);
+      setEditingContact(null);
+    } catch {
+      setActionError("ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
     }
-    closeModal();
   }
 
-  function handleConfirmDelete() {
-    if (!deletingContact) return;
-    setContacts((prev) => prev.filter((c) => c.id !== deletingContact.id));
-    setDeletingContact(null);
+  async function handleConfirmDelete() {
+    if (!deletingContact || isDeleting) return;
+    setIsDeleting(true);
+
+    try {
+      const result = await deleteContactAction(deletingContact.id);
+      if (!result.ok) {
+        setActionError(result.error);
+        setDeletingContact(null);
+        return;
+      }
+      setContacts((prev) => prev.filter((c) => c.id !== result.data.id));
+      setDeletingContact(null);
+    } catch {
+      setActionError("ไม่สามารถลบข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+      setDeletingContact(null);
+    } finally {
+      setIsDeleting(false);
+    }
   }
 
   return (
@@ -120,6 +185,22 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
 
       {/* Main Content */}
       <main className="flex-1 p-gutter-lg md:p-gutter-xl max-w-7xl w-full mx-auto flex flex-col gap-gutter-lg">
+        {actionError && !modalMode && (
+          <div
+            role="alert"
+            className="p-gutter-md rounded-default bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container flex items-center justify-between gap-gutter-sm font-body text-body-md"
+          >
+            <span>{actionError}</span>
+            <button
+              type="button"
+              onClick={() => setActionError(null)}
+              className="font-label text-label-md underline cursor-pointer"
+            >
+              ปิด
+            </button>
+          </div>
+        )}
+
         {/* Search & Filter Toolbar */}
         <section
           aria-label="ค้นหาและกรองรายชื่อ"
@@ -331,10 +412,14 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
                 search_off
               </span>
               <p className="font-title text-title-md text-light-on-surface dark:text-dark-on-surface">
-                ไม่พบรายชื่อที่ตรงกับเงื่อนไข
+                {contacts.length === 0
+                  ? "ยังไม่มีรายชื่อผู้ติดต่อของคุณ"
+                  : "ไม่พบรายชื่อที่ตรงกับเงื่อนไข"}
               </p>
               <p className="font-body text-body-md text-light-on-surface-variant dark:text-dark-on-surface-variant">
-                ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูรายชื่อทั้งหมด
+                {contacts.length === 0
+                  ? "กดปุ่ม “เพิ่มผู้ติดต่อ” ด้านบนเพื่อเริ่มบันทึกรายชื่อแรกของคุณ"
+                  : "ลองเปลี่ยนคำค้นหาหรือล้างตัวกรองเพื่อดูรายชื่อทั้งหมด"}
               </p>
             </div>
           )}
@@ -347,6 +432,9 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
           key={editingContact ? `edit-${editingContact.id}` : "add"}
           mode={modalMode}
           initialContact={editingContact}
+          defaultDate={todayISO}
+          isSaving={isSaving}
+          errorMessage={actionError}
           onClose={closeModal}
           onSubmit={handleSaveContact}
         />
@@ -379,17 +467,21 @@ export function ContactsClient({ initialContacts }: ContactsClientProps) {
             <div className="flex items-center justify-end gap-gutter-sm pt-gutter-sm">
               <button
                 type="button"
+                disabled={isDeleting}
                 onClick={() => setDeletingContact(null)}
-                className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-default bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest transition-colors duration-[120ms] ease-state-change cursor-pointer"
+                className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-default bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface dark:text-dark-on-surface border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-surface-container-highest dark:hover:bg-dark-surface-container-highest disabled:opacity-50 transition-colors duration-[120ms] ease-state-change cursor-pointer"
               >
                 <span className="font-label text-label-lg">ยกเลิก</span>
               </button>
               <button
                 type="button"
+                disabled={isDeleting}
                 onClick={handleConfirmDelete}
-                className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-default bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container hover:opacity-90 transition-opacity duration-[120ms] ease-state-change cursor-pointer"
+                className="inline-flex items-center justify-center px-gutter-md py-gutter-sm rounded-default bg-light-error-container dark:bg-dark-error-container text-light-on-error-container dark:text-dark-on-error-container hover:opacity-90 disabled:opacity-50 transition-opacity duration-[120ms] ease-state-change cursor-pointer"
               >
-                <span className="font-label text-label-lg">ลบรายการ</span>
+                <span className="font-label text-label-lg">
+                  {isDeleting ? "กำลังลบ..." : "ลบรายการ"}
+                </span>
               </button>
             </div>
           </div>

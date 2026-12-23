@@ -126,3 +126,17 @@
 - `docs/spec.md` — อัปเดต Tech Stack เพิ่ม Prisma (PG Adapter + Client) และ Supabase PostgreSQL
 - `package.json` & `package-lock.json` — เพิ่ม dependencies (`@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1`) และ devDependencies (`prisma@^7.10.1`, `@types/pg@^8.23.1`)
 - `docs/step.md` — เพิ่มบันทึก Check-point 8
+
+---
+
+## Check-point 9 — Add Prisma Rules & Package Approval Rule to GEMINI.md
+- **Date:** 2026-12-23 17:53
+- **Summary:** เพิ่มกฎการทำงานกับ Prisma (`docs/skills/prisma.md`) และซิงค์กฎการแสดงเวอร์ชัน Package ก่อนติดตั้งลงใน `GEMINI.md`
+
+### Created
+- `docs/skills/prisma.md` — กฎการทำงานกับ Prisma Schema (`npx prisma db push`, ห้าม `migrate dev`, และ `npx prisma generate` เสมอ)
+
+### Modified
+- `docs/spec.md` — เพิ่มกฎให้แสดงเวอร์ชัน Package ที่จะลงก่อนและรอ approve เสมอ
+- `GEMINI.md` — เพิ่มการอ้างอิง `docs/skills/prisma.md`, กฎ Prisma Schema และซิงค์กฎการแสดงเวอร์ชัน Package
+- `docs/step.md` — เพิ่มบันทึก Check-point 9

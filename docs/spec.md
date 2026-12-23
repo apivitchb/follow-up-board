@@ -12,6 +12,7 @@ Web Application สำหรับจัดการรายชื่อผู�
 - ใช้ Package Version Stable ล่าสุด
 - Do not use Beta, Canary or Experimental version of package
 - หากจำเป็นต้องเพิ่ม Package ให้ตรวจสอบความเข้ากันได้กับ Next.js ก่อนเพิ่ม
+- แสดงเวอร์ชั่นที่จะ Package ที่จะลงก่อนและรอให้ approve เสมอ
 
 ## Working rules
 - ทำงานเฉพาะงานที่ได้รับคำสั่งในแต่ละครั้ง

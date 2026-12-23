@@ -225,3 +225,11 @@
 - **Summary:** แยกฟังก์ชันดึงรายการผู้ติดต่อ `listContactsForUser` ออกมาเป็น DAL กลางเพื่อทดสอบการดูรายการ Contact ด้วย Vitest พร้อมเพิ่ม Unit Tests ครบทั้ง helpers, การดึงรายการ และ server actions (25 tests ใหม่, รวมผ่าน 26/26), และเพิ่ม `--open` ให้ script `test:ui`
 - **Created:** `src/lib/contacts.ts`, `src/lib/contacts.test.ts`, `src/lib/contact-types.test.ts`, `src/actions/contacts.test.ts`
 - **Modified:** `src/app/contacts/page.tsx`, `src/app/dashboard/page.tsx`, `package.json`, `docs/step.md`
+
+---
+
+## Check-point 20 — Rewrite README.md with Full Project Documentation
+- **Date:** 2026-12-23 22:04
+- **Summary:** อัปเดต `README.md` เป็นภาษาไทยอธิบายโครงสร้างโปรเจกต์, Tech Stack, Routes & Access Control, โครงสร้างฐานข้อมูล, Environment Variables, Scripts/Vitest UI, การ Deploy บน Vercel และแนวทางการทำงานร่วมกับ AI Agent
+- **Created:** ไม่มี
+- **Modified:** `README.md`, `docs/step.md`

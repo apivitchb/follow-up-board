@@ -1,12 +1,11 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { DashboardClient } from "@/components/DashboardClient";
-import { prisma } from "@/lib/prisma";
+import { listContactsForUser } from "@/lib/contacts";
 import { requireSession } from "@/lib/session";
 import {
   formatThaiShortDate,
   getTodayBangkokISO,
-  toContactDTO,
   type DashboardSummary,
 } from "@/lib/contact-types";
 
@@ -18,14 +17,7 @@ export const metadata: Metadata = {
 async function DashboardContent() {
   const session = await requireSession();
 
-  const rows = await prisma.contact.findMany({
-    where: {
-      userId: session.user.id,
-    },
-    orderBy: [{ followUpDate: "asc" }, { createdAt: "desc" }],
-  });
-
-  const contacts = rows.map(toContactDTO);
+  const contacts = await listContactsForUser(session.user.id);
   const todayISO = getTodayBangkokISO();
   const todayDateLabel = formatThaiShortDate(todayISO);
 

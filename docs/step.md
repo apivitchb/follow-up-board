@@ -217,3 +217,11 @@
 - **Summary:** แก้ไข ESLint `react-hooks/set-state-in-effect` ใน `Sidebar.tsx`, `ContactsClient.tsx`, `DashboardClient.tsx` และปรับ `<link>` ฟอนต์ไอคอนใน `layout.tsx` จน `npm run lint` ผ่าน 0 errors, 0 warnings
 - **Created:** ไม่มี
 - **Modified:** `src/app/layout.tsx`, `src/components/Sidebar.tsx`, `src/components/ContactsClient.tsx`, `src/components/DashboardClient.tsx`, `docs/step.md`
+
+---
+
+## Check-point 19 — Add Contacts Unit Tests & Extract listContactsForUser
+- **Date:** 2026-12-23 21:08
+- **Summary:** แยกฟังก์ชันดึงรายการผู้ติดต่อ `listContactsForUser` ออกมาเป็น DAL กลางเพื่อทดสอบการดูรายการ Contact ด้วย Vitest พร้อมเพิ่ม Unit Tests ครบทั้ง helpers, การดึงรายการ และ server actions (25 tests ใหม่, รวมผ่าน 26/26), และเพิ่ม `--open` ให้ script `test:ui`
+- **Created:** `src/lib/contacts.ts`, `src/lib/contacts.test.ts`, `src/lib/contact-types.test.ts`, `src/actions/contacts.test.ts`
+- **Modified:** `src/app/contacts/page.tsx`, `src/app/dashboard/page.tsx`, `package.json`, `docs/step.md`

@@ -1,9 +1,9 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
 import { ContactsClient } from "@/components/ContactsClient";
-import { prisma } from "@/lib/prisma";
+import { listContactsForUser } from "@/lib/contacts";
 import { requireSession } from "@/lib/session";
-import { getTodayBangkokISO, toContactDTO } from "@/lib/contact-types";
+import { getTodayBangkokISO } from "@/lib/contact-types";
 
 export const metadata: Metadata = {
   title: "รายชื่อผู้ติดต่อ — Follow-up Board",
@@ -21,14 +21,7 @@ async function ContactsContent({ searchParams }: ContactsPageProps) {
   const session = await requireSession();
   const params = await searchParams;
 
-  const rows = await prisma.contact.findMany({
-    where: {
-      userId: session.user.id,
-    },
-    orderBy: [{ followUpDate: "asc" }, { createdAt: "desc" }],
-  });
-
-  const contacts = rows.map(toContactDTO);
+  const contacts = await listContactsForUser(session.user.id);
   const todayISO = getTodayBangkokISO();
   const initialOpenAdd = params.new === "1";
   const parsedEditId = params.edit ? Number(params.edit) : NaN;

@@ -17,4 +17,4 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 
 ## Project Rules
-Always read `GEMINI.md` and all files in `docs/` (`spec.md`, `design.md`, `step.md`) before starting any task.
+Follow all rules in `GEMINI.md`.

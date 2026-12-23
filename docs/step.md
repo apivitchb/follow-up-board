@@ -153,3 +153,11 @@
 ### Modified
 - `prisma/schema.prisma` — เพิ่ม `model User` (`id`, `email`, `name`, `createdAt`, `updatedAt`)
 - `docs/step.md` — เพิ่มบันทึก Check-point 10
+
+---
+
+## Check-point 11 — Optimize GEMINI.md & AGENTS.md for Lower Context Tokens
+- **Date:** 2026-12-23 18:04
+- **Summary:** ปรับโครงสร้าง `GEMINI.md` และ `AGENTS.md` เป็นแบบกระชับและอ่านไฟล์แบบ On-demand เพื่อลด input tokens โดยคงกฎทั้งหมดเหมือนเดิม
+- **Created:** ไม่มี
+- **Modified:** `GEMINI.md`, `AGENTS.md`, `docs/step.md`

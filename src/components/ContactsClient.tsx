@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { ContactFormModal } from "@/components/ContactFormModal";
 import {
   createContactAction,
@@ -32,12 +32,11 @@ const STATUS_BADGE_STYLES: Record<ContactStatus, string> = {
 };
 
 export function ContactsClient({
-  initialContacts,
+  initialContacts: contacts,
   todayISO,
   initialOpenAdd = false,
   initialEditId = null,
 }: ContactsClientProps) {
-  const [contacts, setContacts] = useState<Contact[]>(initialContacts);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | ContactStatus>(
     "all"
@@ -48,7 +47,7 @@ export function ContactsClient({
 
   const initialEditTarget =
     initialEditId !== null
-      ? initialContacts.find((c) => c.id === initialEditId) ?? null
+      ? contacts.find((c) => c.id === initialEditId) ?? null
       : null;
 
   const [modalMode, setModalMode] = useState<"add" | "edit" | null>(
@@ -61,10 +60,6 @@ export function ContactsClient({
   const [isSaving, setIsSaving] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setContacts(initialContacts);
-  }, [initialContacts]);
 
   const filteredContacts = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
@@ -115,16 +110,12 @@ export function ContactsClient({
           setActionError(result.error);
           return;
         }
-        setContacts((prev) =>
-          prev.map((c) => (c.id === result.data.id ? result.data : c))
-        );
       } else {
         const result = await createContactAction(values);
         if (!result.ok) {
           setActionError(result.error);
           return;
         }
-        setContacts((prev) => [result.data, ...prev]);
       }
 
       setModalMode(null);
@@ -147,7 +138,6 @@ export function ContactsClient({
         setDeletingContact(null);
         return;
       }
-      setContacts((prev) => prev.filter((c) => c.id !== result.data.id));
       setDeletingContact(null);
     } catch {
       setActionError("ไม่สามารถลบข้อมูลได้ กรุณาลองใหม่อีกครั้ง");

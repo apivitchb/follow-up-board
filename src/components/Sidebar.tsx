@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { formatThaiShortDate, getTodayBangkokISO } from "@/lib/contact-types";
@@ -21,16 +21,20 @@ const NAV_ITEMS = [
 
 const AUTH_ROUTES = ["/sign-in", "/sign-up"];
 
+const subscribeNoop = () => () => {};
+const getClientTodayLabel = () => formatThaiShortDate(getTodayBangkokISO());
+const getServerTodayLabel = () => "\u00A0";
+
 export function Sidebar() {
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = authClient.useSession();
   const [isSigningOut, setIsSigningOut] = useState(false);
-  const [todayLabel, setTodayLabel] = useState<string>("");
-
-  useEffect(() => {
-    setTodayLabel(formatThaiShortDate(getTodayBangkokISO()));
-  }, []);
+  const todayLabel = useSyncExternalStore(
+    subscribeNoop,
+    getClientTodayLabel,
+    getServerTodayLabel
+  );
 
   if (AUTH_ROUTES.includes(pathname)) {
     return null;
@@ -110,7 +114,7 @@ export function Sidebar() {
             รอบติดตามวันนี้
           </span>
           <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-            {todayLabel || "\u00A0"}
+            {todayLabel}
           </span>
         </div>
 

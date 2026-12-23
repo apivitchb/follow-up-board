@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { ContactFormModal } from "@/components/ContactFormModal";
 import {
@@ -29,36 +29,18 @@ const STATUS_BADGE_STYLES: Record<ContactStatus, string> = {
   ปิดงาน: "bg-success-container text-on-success-container",
 };
 
-function getStatusCountKey(
-  status: ContactStatus
-): "newCount" | "inTalksCount" | "closedCount" {
-  if (status === "รายการใหม่") return "newCount";
-  if (status === "กำลังคุย") return "inTalksCount";
-  return "closedCount";
-}
-
 export function DashboardClient({
-  initialSummary,
-  initialFollowUps,
+  initialSummary: summary,
+  initialFollowUps: followUps,
   todayISO,
   todayDateLabel,
 }: DashboardClientProps) {
-  const [followUps, setFollowUps] = useState<Contact[]>(initialFollowUps);
-  const [summary, setSummary] = useState<DashboardSummary>(initialSummary);
   const [pendingId, setPendingId] = useState<number | null>(null);
 
   const [modalMode, setModalMode] = useState<"add" | "edit" | null>(null);
   const [editingContact, setEditingContact] = useState<Contact | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [actionError, setActionError] = useState<string | null>(null);
-
-  useEffect(() => {
-    setFollowUps(initialFollowUps);
-  }, [initialFollowUps]);
-
-  useEffect(() => {
-    setSummary(initialSummary);
-  }, [initialSummary]);
 
   function openAddModal() {
     setActionError(null);
@@ -90,50 +72,11 @@ export function DashboardClient({
           setActionError(result.error);
           return;
         }
-
-        const updated = result.data;
-        const oldStatusKey = getStatusCountKey(editingContact.status);
-        const newStatusKey = getStatusCountKey(updated.status);
-
-        if (oldStatusKey !== newStatusKey) {
-          setSummary((prev) => ({
-            ...prev,
-            [oldStatusKey]: Math.max(0, prev[oldStatusKey] - 1),
-            [newStatusKey]: prev[newStatusKey] + 1,
-          }));
-        }
-
-        const belongsToday =
-          updated.followUpDate === todayISO && updated.status !== "ปิดงาน";
-        setFollowUps((prev) => {
-          if (!belongsToday) {
-            return prev.filter((item) => item.id !== updated.id);
-          }
-          const exists = prev.some((item) => item.id === updated.id);
-          if (exists) {
-            return prev.map((item) =>
-              item.id === updated.id ? updated : item
-            );
-          }
-          return [updated, ...prev];
-        });
       } else {
         const result = await createContactAction(values);
         if (!result.ok) {
           setActionError(result.error);
           return;
-        }
-
-        const created = result.data;
-        const newStatusKey = getStatusCountKey(created.status);
-        setSummary((prev) => ({
-          ...prev,
-          total: prev.total + 1,
-          [newStatusKey]: prev[newStatusKey] + 1,
-        }));
-
-        if (created.followUpDate === todayISO && created.status !== "ปิดงาน") {
-          setFollowUps((prev) => [created, ...prev]);
         }
       }
 
@@ -151,22 +94,7 @@ export function DashboardClient({
     setPendingId(contact.id);
 
     try {
-      const result = await markContactDoneAction(contact.id);
-      if (!result.ok) return;
-
-      setFollowUps((prev) => prev.filter((item) => item.id !== contact.id));
-      setSummary((prev) => ({
-        ...prev,
-        newCount:
-          contact.status === "รายการใหม่"
-            ? Math.max(0, prev.newCount - 1)
-            : prev.newCount,
-        inTalksCount:
-          contact.status === "กำลังคุย"
-            ? Math.max(0, prev.inTalksCount - 1)
-            : prev.inTalksCount,
-        closedCount: prev.closedCount + 1,
-      }));
+      await markContactDoneAction(contact.id);
     } finally {
       setPendingId(null);
     }

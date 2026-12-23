@@ -209,3 +209,11 @@
 - **Summary:** ติดตั้ง `vitest@^5.1.2`, `@vitest/ui@^5.1.2`, และ `@types/node@^24.19.5` ตาม `docs/spec.md` พร้อมสร้าง `vitest.config.mts` และเพิ่ม scripts `test` / `test:ui` ใน `package.json`
 - **Created:** `vitest.config.mts`
 - **Modified:** `docs/spec.md`, `package.json`, `package-lock.json`, `docs/step.md`
+
+---
+
+## Check-point 18 — Resolve All ESLint Errors & Warnings
+- **Date:** 2026-12-23 20:32
+- **Summary:** แก้ไข ESLint `react-hooks/set-state-in-effect` ใน `Sidebar.tsx`, `ContactsClient.tsx`, `DashboardClient.tsx` และปรับ `<link>` ฟอนต์ไอคอนใน `layout.tsx` จน `npm run lint` ผ่าน 0 errors, 0 warnings
+- **Created:** ไม่มี
+- **Modified:** `src/app/layout.tsx`, `src/components/Sidebar.tsx`, `src/components/ContactsClient.tsx`, `src/components/DashboardClient.tsx`, `docs/step.md`

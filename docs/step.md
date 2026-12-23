@@ -185,3 +185,11 @@
 - **Summary:** จัดการสิทธิ์การเข้าถึงตาม `docs/spec.md` (บังคับ Log-in ก่อนเข้าหน้าภายในด้วย Next.js 16 `proxy.ts` + server session guards, ตั้งค่า `<Suspense>` รองรับ `cacheComponents`), สร้างตาราง `Contact` ผูก `userId` กับ `User` บน Supabase (`prisma db push` + `prisma generate`), และเชื่อมต่อ `/contacts` กับ `/dashboard` เข้ากับข้อมูลจริงของแต่ละผู้ใช้แทน Mock Data
 - **Created:** `src/proxy.ts`, `src/lib/session.ts`, `src/lib/contact-types.ts`, `src/actions/contacts.ts`
 - **Modified:** `docs/spec.md`, `prisma/schema.prisma`, `src/app/layout.tsx`, `src/app/page.tsx`, `src/app/sign-in/page.tsx`, `src/app/sign-up/page.tsx`, `src/app/dashboard/page.tsx`, `src/app/contacts/page.tsx`, `src/components/Sidebar.tsx`, `src/components/DashboardClient.tsx`, `src/components/ContactsClient.tsx`, `src/components/ContactFormModal.tsx`, `docs/step.md` (และลบ `src/data/mockContacts.ts`, `src/data/mockDashboard.ts`)
+
+---
+
+## Check-point 15 — Seed 6 Sample Contacts for Test User on Supabase
+- **Date:** 2026-12-23 19:43
+- **Summary:** เพิ่มข้อมูลตัวอย่างผู้ติดต่อ 6 รายชื่อบน Supabase ผูกกับบัญชีผู้ใช้ `test` (`test@hotmail.com`) เพื่อแสดงผลสรุปสถานะและรายการที่ต้องติดตามวันนี้บน `/dashboard` และ `/contacts`
+- **Created:** ไม่มี
+- **Modified:** `docs/step.md`

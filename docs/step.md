@@ -84,3 +84,16 @@
 - `src/app/globals.css` — เพิ่ม Design Tokens (สี Light/Dark, Semantic Status, Spacing, Border Radius, Typography, Motion) ตาม `docs/design.md` และ Stitch config
 - `src/app/layout.tsx` — ตั้งค่าฟอนต์ (`Alata`, `Instrument Sans`, `Noto Sans Thai`, `Spline Sans Mono`), Material Symbols Outlined, Dark Mode และเชื่อมต่อ `Sidebar` ในโครงสร้าง layout หลัก
 - `docs/step.md` — เพิ่มบันทึก Check-point 5
+
+---
+
+## Check-point 6 — Update Review, Check-point Logging & Git Commit Rules
+- **Date:** 2026-12-23 16:34
+- **Summary:** ปรับกฎข้อ 2 และข้อ 3 ใน `GEMINI.md` ให้ขอความเห็นชอบจากผู้ใช้ (`review ok ไหม`) ก่อนบันทึก Check-point ลง `docs/step.md` และก่อนทำ `git commit` ทุกครั้งหลังจบแต่ละ session
+
+### Created
+- ไม่มี
+
+### Modified
+- `GEMINI.md` — ปรับกฎข้อ 2 และข้อ 3 ให้ถาม `review ok ไหม` ก่อนเสมอ เมื่อผู้ใช้ตอบ `review ok` จึงบันทึก Check-point ลง `docs/step.md` แล้ว `git commit` (และหากมีการแก้ไขเพิ่มใน session เดิมที่เคยเขียน Check-point ไว้แล้ว ให้แก้ที่ Check-point เดิม)
+- `docs/step.md` — เพิ่มบันทึก Check-point 6

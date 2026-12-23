@@ -140,3 +140,16 @@
 - `docs/spec.md` — เพิ่มกฎให้แสดงเวอร์ชัน Package ที่จะลงก่อนและรอ approve เสมอ
 - `GEMINI.md` — เพิ่มการอ้างอิง `docs/skills/prisma.md`, กฎ Prisma Schema และซิงค์กฎการแสดงเวอร์ชัน Package
 - `docs/step.md` — เพิ่มบันทึก Check-point 9
+
+---
+
+## Check-point 10 — Test Prisma & Supabase Connection with User Model
+- **Date:** 2026-12-23 17:56
+- **Summary:** ทดสอบการทำงานของ Prisma และการเชื่อมต่อ Supabase PostgreSQL โดยสร้าง `model User` แล้วรัน `npx prisma db push` และ `npx prisma generate` ตามกฎใน `docs/skills/prisma.md`
+
+### Created
+- ไม่มี (`src/generated/prisma` ถูก ignore ไว้ใน `.gitignore`)
+
+### Modified
+- `prisma/schema.prisma` — เพิ่ม `model User` (`id`, `email`, `name`, `createdAt`, `updatedAt`)
+- `docs/step.md` — เพิ่มบันทึก Check-point 10

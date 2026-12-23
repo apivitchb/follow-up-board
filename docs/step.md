@@ -97,3 +97,18 @@
 ### Modified
 - `GEMINI.md` — ปรับกฎข้อ 2 และข้อ 3 ให้ถาม `review ok ไหม` ก่อนเสมอ เมื่อผู้ใช้ตอบ `review ok` จึงบันทึก Check-point ลง `docs/step.md` แล้ว `git commit` (และหากมีการแก้ไขเพิ่มใน session เดิมที่เคยเขียน Check-point ไว้แล้ว ให้แก้ที่ Check-point เดิม)
 - `docs/step.md` — เพิ่มบันทึก Check-point 6
+
+---
+
+## Check-point 7 — Create /contacts Page with CRUD & Mock Data from Stitch Design
+- **Date:** 2026-12-23 17:03
+- **Summary:** สร้างหน้า `/contacts` ตามข้อกำหนดใน `docs/features/contacts.md` และดีไซน์หน้า Contacts List จาก Stitch MCP รองรับการดูรายการ ค้นหา กรองตามสถานะ/ช่องทาง เพิ่ม แก้ไข และลบผู้ติดต่อ โดยใช้ Mock Data
+
+### Created
+- `src/data/mockContacts.ts` — TypeScript types, สถานะ (`รายการใหม่`, `กำลังคุย`, `ปิดงาน`), ช่องทางการติดต่อ, ฟังก์ชันแปลงวันที่ไทยแบบสั้น และ Mock Data ผู้ติดต่อ 8 รายการครบทั้ง 9 ฟิลด์
+- `src/components/ContactFormModal.tsx` — Modal ฟอร์มสำหรับเพิ่มและแก้ไขข้อมูลผู้ติดต่อครบทั้ง 9 ฟิลด์
+- `src/components/ContactsClient.tsx` — UI หลักของหน้า `/contacts` พร้อมแถบค้นหา, ตัวกรองสถานะ/ช่องทาง, ตารางแสดงข้อมูลผู้ติดต่อ, Empty state และ Confirmation modal สำหรับการลบ
+- `src/app/contacts/page.tsx` — หน้า `/contacts` สำหรับ Next.js App Router
+
+### Modified
+- `docs/step.md` — เพิ่มบันทึก Check-point 7

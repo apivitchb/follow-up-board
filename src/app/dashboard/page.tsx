@@ -44,6 +44,7 @@ async function DashboardContent() {
     <DashboardClient
       initialSummary={summary}
       initialFollowUps={todayFollowUps}
+      todayISO={todayISO}
       todayDateLabel={todayDateLabel}
     />
   );

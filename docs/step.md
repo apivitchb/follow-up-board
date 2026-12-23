@@ -193,3 +193,11 @@
 - **Summary:** เพิ่มข้อมูลตัวอย่างผู้ติดต่อ 6 รายชื่อบน Supabase ผูกกับบัญชีผู้ใช้ `test` (`test@hotmail.com`) เพื่อแสดงผลสรุปสถานะและรายการที่ต้องติดตามวันนี้บน `/dashboard` และ `/contacts`
 - **Created:** ไม่มี
 - **Modified:** `docs/step.md`
+
+---
+
+## Check-point 16 — Open Add/Edit Contact Modal Directly on /dashboard
+- **Date:** 2026-12-23 20:11
+- **Summary:** ปรับปุ่ม `เพิ่มผู้ติดต่อ` และปุ่ม `edit` บนหน้า `/dashboard` ให้เปิด `ContactFormModal` และบันทึกลง Supabase PostgreSQL ผ่าน Server Actions โดยตรงโดยไม่ต้องย้ายไปหน้า `/contacts`
+- **Created:** ไม่มี
+- **Modified:** `src/app/dashboard/page.tsx`, `src/components/DashboardClient.tsx`, `docs/step.md`

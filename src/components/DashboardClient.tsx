@@ -2,9 +2,15 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { markContactDoneAction } from "@/actions/contacts";
+import { ContactFormModal } from "@/components/ContactFormModal";
+import {
+  createContactAction,
+  markContactDoneAction,
+  updateContactAction,
+} from "@/actions/contacts";
 import type {
   Contact,
+  ContactFormValues,
   ContactStatus,
   DashboardSummary,
 } from "@/lib/contact-types";
@@ -12,6 +18,7 @@ import type {
 interface DashboardClientProps {
   initialSummary: DashboardSummary;
   initialFollowUps: Contact[];
+  todayISO: string;
   todayDateLabel: string;
 }
 
@@ -22,14 +29,28 @@ const STATUS_BADGE_STYLES: Record<ContactStatus, string> = {
   ปิดงาน: "bg-success-container text-on-success-container",
 };
 
+function getStatusCountKey(
+  status: ContactStatus
+): "newCount" | "inTalksCount" | "closedCount" {
+  if (status === "รายการใหม่") return "newCount";
+  if (status === "กำลังคุย") return "inTalksCount";
+  return "closedCount";
+}
+
 export function DashboardClient({
   initialSummary,
   initialFollowUps,
+  todayISO,
   todayDateLabel,
 }: DashboardClientProps) {
   const [followUps, setFollowUps] = useState<Contact[]>(initialFollowUps);
   const [summary, setSummary] = useState<DashboardSummary>(initialSummary);
   const [pendingId, setPendingId] = useState<number | null>(null);
+
+  const [modalMode, setModalMode] = useState<"add" | "edit" | null>(null);
+  const [editingContact, setEditingContact] = useState<Contact | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   useEffect(() => {
     setFollowUps(initialFollowUps);
@@ -38,6 +59,92 @@ export function DashboardClient({
   useEffect(() => {
     setSummary(initialSummary);
   }, [initialSummary]);
+
+  function openAddModal() {
+    setActionError(null);
+    setEditingContact(null);
+    setModalMode("add");
+  }
+
+  function openEditModal(contact: Contact) {
+    setActionError(null);
+    setEditingContact(contact);
+    setModalMode("edit");
+  }
+
+  function closeModal() {
+    if (isSaving) return;
+    setActionError(null);
+    setModalMode(null);
+    setEditingContact(null);
+  }
+
+  async function handleSaveContact(values: ContactFormValues) {
+    setActionError(null);
+    setIsSaving(true);
+
+    try {
+      if (modalMode === "edit" && editingContact) {
+        const result = await updateContactAction(editingContact.id, values);
+        if (!result.ok) {
+          setActionError(result.error);
+          return;
+        }
+
+        const updated = result.data;
+        const oldStatusKey = getStatusCountKey(editingContact.status);
+        const newStatusKey = getStatusCountKey(updated.status);
+
+        if (oldStatusKey !== newStatusKey) {
+          setSummary((prev) => ({
+            ...prev,
+            [oldStatusKey]: Math.max(0, prev[oldStatusKey] - 1),
+            [newStatusKey]: prev[newStatusKey] + 1,
+          }));
+        }
+
+        const belongsToday =
+          updated.followUpDate === todayISO && updated.status !== "ปิดงาน";
+        setFollowUps((prev) => {
+          if (!belongsToday) {
+            return prev.filter((item) => item.id !== updated.id);
+          }
+          const exists = prev.some((item) => item.id === updated.id);
+          if (exists) {
+            return prev.map((item) =>
+              item.id === updated.id ? updated : item
+            );
+          }
+          return [updated, ...prev];
+        });
+      } else {
+        const result = await createContactAction(values);
+        if (!result.ok) {
+          setActionError(result.error);
+          return;
+        }
+
+        const created = result.data;
+        const newStatusKey = getStatusCountKey(created.status);
+        setSummary((prev) => ({
+          ...prev,
+          total: prev.total + 1,
+          [newStatusKey]: prev[newStatusKey] + 1,
+        }));
+
+        if (created.followUpDate === todayISO && created.status !== "ปิดงาน") {
+          setFollowUps((prev) => [created, ...prev]);
+        }
+      }
+
+      setModalMode(null);
+      setEditingContact(null);
+    } catch {
+      setActionError("ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง");
+    } finally {
+      setIsSaving(false);
+    }
+  }
 
   async function handleMarkDone(contact: Contact) {
     if (pendingId !== null) return;
@@ -91,9 +198,10 @@ export function DashboardClient({
           </h1>
         </div>
         <div className="flex items-center gap-gutter-sm">
-          <Link
-            href="/contacts?new=1"
-            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-[120ms] ease-state-change"
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="inline-flex items-center justify-center gap-gutter-sm px-gutter-md py-gutter-sm rounded-default bg-light-primary dark:bg-dark-primary text-light-on-primary dark:text-dark-on-primary hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary dark:focus-visible:ring-dark-primary transition-opacity duration-[120ms] ease-state-change cursor-pointer"
           >
             <span
               className="material-symbols-outlined text-title-lg"
@@ -102,7 +210,7 @@ export function DashboardClient({
               person_add
             </span>
             <span className="font-label text-label-lg">เพิ่มผู้ติดต่อ</span>
-          </Link>
+          </button>
         </div>
       </header>
 
@@ -341,15 +449,17 @@ export function DashboardClient({
                               check_circle
                             </span>
                           </button>
-                          <Link
-                            href={`/contacts?edit=${contact.id}`}
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(contact)}
+                            title="แก้ไขข้อมูล"
                             aria-label="แก้ไขข้อมูล"
-                            className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-[120ms] ease-state-change"
+                            className="inline-flex items-center justify-center p-gutter-sm rounded-default text-light-on-surface-variant dark:text-dark-on-surface-variant hover:bg-light-surface-container-high dark:hover:bg-dark-surface-container-high hover:text-light-on-surface dark:hover:text-dark-on-surface transition-colors duration-[120ms] ease-state-change cursor-pointer"
                           >
                             <span className="material-symbols-outlined text-title-lg">
                               edit
                             </span>
-                          </Link>
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -360,6 +470,20 @@ export function DashboardClient({
           </div>
         </section>
       </main>
+
+      {/* Add / Edit Contact Modal */}
+      {modalMode && (
+        <ContactFormModal
+          key={editingContact ? `edit-${editingContact.id}` : "add"}
+          mode={modalMode}
+          initialContact={editingContact}
+          defaultDate={todayISO}
+          isSaving={isSaving}
+          errorMessage={actionError}
+          onClose={closeModal}
+          onSubmit={handleSaveContact}
+        />
+      )}
     </>
   );
 }

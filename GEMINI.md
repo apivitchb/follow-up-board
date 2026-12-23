@@ -6,6 +6,7 @@
 - อ่านไฟล์เฉพาะทางเมื่อเกี่ยวข้องกับงานเท่านั้น:
   - งาน UI / Frontend → `docs/design.md`
   - งาน Database / Prisma → `docs/skills/prisma.md` (`npx prisma db push` + `npx prisma generate` เท่านั้น ห้าม `migrate dev`)
+  - งาน Authentication → `docs/features/auth.md`
   - งานฟีเจอร์เฉพาะหน้า → `docs/features/<feature>.md`
 
 ## 2. ระหว่างทำงาน

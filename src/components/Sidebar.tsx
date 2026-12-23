@@ -17,8 +17,14 @@ const NAV_ITEMS = [
   },
 ] as const;
 
+const AUTH_ROUTES = ["/sign-in", "/sign-up"];
+
 export function Sidebar() {
   const pathname = usePathname();
+
+  if (AUTH_ROUTES.includes(pathname)) {
+    return null;
+  }
 
   return (
     <aside className="hidden md:flex w-64 shrink-0 min-h-screen flex-col justify-between bg-light-surface-container-low dark:bg-dark-surface-container-low border-r border-light-outline-variant dark:border-dark-outline-variant p-gutter-lg">

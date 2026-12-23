@@ -161,3 +161,11 @@
 - **Summary:** ปรับโครงสร้าง `GEMINI.md` และ `AGENTS.md` เป็นแบบกระชับและอ่านไฟล์แบบ On-demand เพื่อลด input tokens โดยคงกฎทั้งหมดเหมือนเดิม
 - **Created:** ไม่มี
 - **Modified:** `GEMINI.md`, `AGENTS.md`, `docs/step.md`
+
+---
+
+## Check-point 12 — Add Better Auth Authentication (/sign-in, /sign-up) with Supabase PostgreSQL
+- **Date:** 2026-12-23 18:33
+- **Summary:** ติดตั้ง `better-auth@1.7.31` เชื่อมต่อ Supabase PostgreSQL ผ่าน Prisma (`@prisma/adapter-pg`), ซิงค์ตาราง auth ด้วย `prisma db push` + `prisma generate`, และสร้างหน้า `/sign-in` และ `/sign-up` (พร้อมยืนยันรหัสผ่าน) ตาม `docs/features/auth.md` และ `docs/design.md`
+- **Created:** `docs/features/auth.md`, `src/lib/prisma.ts`, `src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts`, `src/components/SignInForm.tsx`, `src/components/SignUpForm.tsx`, `src/app/sign-in/page.tsx`, `src/app/sign-up/page.tsx`
+- **Modified:** `GEMINI.md`, `package.json`, `package-lock.json`, `prisma/schema.prisma`, `src/components/Sidebar.tsx`, `docs/step.md`

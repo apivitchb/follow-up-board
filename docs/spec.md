@@ -7,6 +7,7 @@ Web Application สำหรับจัดการรายชื่อผู�
 - Typescript
 - Prisma โดยใช้ PG Adapter และ Client ด้วย
 - Supabase PostgreSQL
+- Better Auth
 
 ## Set-up rules
 - ใช้ Package Version Stable ล่าสุด

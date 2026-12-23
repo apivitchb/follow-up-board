@@ -201,3 +201,11 @@
 - **Summary:** ปรับปุ่ม `เพิ่มผู้ติดต่อ` และปุ่ม `edit` บนหน้า `/dashboard` ให้เปิด `ContactFormModal` และบันทึกลง Supabase PostgreSQL ผ่าน Server Actions โดยตรงโดยไม่ต้องย้ายไปหน้า `/contacts`
 - **Created:** ไม่มี
 - **Modified:** `src/app/dashboard/page.tsx`, `src/components/DashboardClient.tsx`, `docs/step.md`
+
+---
+
+## Check-point 17 — Install & Configure Vitest with Vitest UI
+- **Date:** 2026-12-23 20:29
+- **Summary:** ติดตั้ง `vitest@^5.1.2`, `@vitest/ui@^5.1.2`, และ `@types/node@^24.19.5` ตาม `docs/spec.md` พร้อมสร้าง `vitest.config.mts` และเพิ่ม scripts `test` / `test:ui` ใน `package.json`
+- **Created:** `vitest.config.mts`
+- **Modified:** `docs/spec.md`, `package.json`, `package-lock.json`, `docs/step.md`

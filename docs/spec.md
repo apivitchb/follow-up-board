@@ -8,6 +8,7 @@ Web Application สำหรับจัดการรายชื่อผู�
 - Prisma โดยใช้ PG Adapter และ Client ด้วย
 - Supabase PostgreSQL
 - Better Auth
+- Vitest : ใช้ UI ด้วย
 
 ## Set-up rules
 - ใช้ Package Version Stable ล่าสุด

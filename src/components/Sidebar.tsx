@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { TODAY_DATE_LABEL } from "@/data/mockDashboard";
+import { authClient } from "@/lib/auth-client";
 
 const NAV_ITEMS = [
   {
@@ -21,9 +23,23 @@ const AUTH_ROUTES = ["/sign-in", "/sign-up"];
 
 export function Sidebar() {
   const pathname = usePathname();
+  const router = useRouter();
+  const { data: session } = authClient.useSession();
+  const [isSigningOut, setIsSigningOut] = useState(false);
 
   if (AUTH_ROUTES.includes(pathname)) {
     return null;
+  }
+
+  async function handleSignOut() {
+    setIsSigningOut(true);
+    try {
+      await authClient.signOut();
+      router.push("/sign-in");
+      router.refresh();
+    } finally {
+      setIsSigningOut(false);
+    }
   }
 
   return (
@@ -82,14 +98,56 @@ export function Sidebar() {
         </nav>
       </div>
 
-      {/* Today's Follow-up Cycle Card */}
-      <div className="p-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
-        <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
-          รอบติดตามวันนี้
-        </span>
-        <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
-          {TODAY_DATE_LABEL}
-        </span>
+      {/* Bottom Section: Today's Follow-up Cycle & Logged-in User Bar */}
+      <div className="flex flex-col gap-gutter-sm">
+        <div className="p-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-xs">
+          <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant">
+            รอบติดตามวันนี้
+          </span>
+          <span className="font-body text-body-md text-light-on-surface dark:text-dark-on-surface tabular-nums">
+            {TODAY_DATE_LABEL}
+          </span>
+        </div>
+
+        {session?.user && (
+          <div className="p-gutter-md rounded-md bg-light-surface-container dark:bg-dark-surface-container border border-light-outline-variant dark:border-dark-outline-variant flex flex-col gap-gutter-sm">
+            <div className="flex items-center gap-gutter-sm min-w-0">
+              <div className="w-8 h-8 rounded-full bg-light-secondary-container dark:bg-dark-secondary-container text-light-on-secondary-container dark:text-dark-on-secondary-container flex items-center justify-center shrink-0">
+                <span
+                  className="material-symbols-outlined text-title-md"
+                  aria-hidden="true"
+                >
+                  person
+                </span>
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-label text-label-lg text-light-on-surface dark:text-dark-on-surface truncate">
+                  {session.user.name}
+                </span>
+                <span className="font-label text-label-sm text-light-on-surface-variant dark:text-dark-on-surface-variant truncate">
+                  {session.user.email}
+                </span>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleSignOut}
+              disabled={isSigningOut}
+              className="w-full inline-flex items-center justify-center gap-gutter-xs px-gutter-sm py-gutter-xs rounded-default bg-light-surface-container-high dark:bg-dark-surface-container-high text-light-on-surface-variant dark:text-dark-on-surface-variant border border-light-outline-variant dark:border-dark-outline-variant hover:bg-light-error-container dark:hover:bg-dark-error-container hover:text-light-on-error-container dark:hover:text-dark-on-error-container hover:border-transparent disabled:opacity-50 transition-colors duration-[120ms] ease-state-change cursor-pointer"
+            >
+              <span
+                className="material-symbols-outlined text-title-md"
+                aria-hidden="true"
+              >
+                logout
+              </span>
+              <span className="font-label text-label-md">
+                {isSigningOut ? "กำลังออกจากระบบ..." : "ออกจากระบบ"}
+              </span>
+            </button>
+          </div>
+        )}
       </div>
     </aside>
   );

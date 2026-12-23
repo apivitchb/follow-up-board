@@ -169,3 +169,11 @@
 - **Summary:** ติดตั้ง `better-auth@1.7.31` เชื่อมต่อ Supabase PostgreSQL ผ่าน Prisma (`@prisma/adapter-pg`), ซิงค์ตาราง auth ด้วย `prisma db push` + `prisma generate`, และสร้างหน้า `/sign-in` และ `/sign-up` (พร้อมยืนยันรหัสผ่าน) ตาม `docs/features/auth.md` และ `docs/design.md`
 - **Created:** `docs/features/auth.md`, `src/lib/prisma.ts`, `src/lib/auth.ts`, `src/lib/auth-client.ts`, `src/app/api/auth/[...all]/route.ts`, `src/components/SignInForm.tsx`, `src/components/SignUpForm.tsx`, `src/app/sign-in/page.tsx`, `src/app/sign-up/page.tsx`
 - **Modified:** `GEMINI.md`, `package.json`, `package-lock.json`, `prisma/schema.prisma`, `src/components/Sidebar.tsx`, `docs/step.md`
+
+---
+
+## Check-point 13 — Add Logged-in User Bar & Sign-out Button in Sidebar
+- **Date:** 2026-12-23 19:19
+- **Summary:** เพิ่มแถบแสดงชื่อผู้ใช้เมื่อ Log-in และปุ่มออกจากระบบ (Log-out แล้วพากลับไปหน้า `/sign-in`) ใน `Sidebar`
+- **Created:** ไม่มี
+- **Modified:** `src/components/Sidebar.tsx`, `docs/step.md`

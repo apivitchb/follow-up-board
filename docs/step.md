@@ -112,3 +112,17 @@
 
 ### Modified
 - `docs/step.md` — เพิ่มบันทึก Check-point 7
+
+---
+
+## Check-point 8 — Install Prisma, PG Adapter, Client & pg Packages
+- **Date:** 2026-12-23 17:21
+- **Summary:** ติดตั้ง package สำหรับ Prisma, PG Adapter, Prisma Client และ PostgreSQL driver (`pg`) เวอร์ชัน Stable ที่เข้ากันได้ตาม `docs/spec.md`
+
+### Created
+- ไม่มี
+
+### Modified
+- `docs/spec.md` — อัปเดต Tech Stack เพิ่ม Prisma (PG Adapter + Client) และ Supabase PostgreSQL
+- `package.json` & `package-lock.json` — เพิ่ม dependencies (`@prisma/client@^7.10.1`, `@prisma/adapter-pg@^7.10.1`, `pg@^8.23.1`) และ devDependencies (`prisma@^7.10.1`, `@types/pg@^8.23.1`)
+- `docs/step.md` — เพิ่มบันทึก Check-point 8

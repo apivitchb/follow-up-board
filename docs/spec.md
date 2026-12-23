@@ -5,6 +5,8 @@ Web Application สำหรับจัดการรายชื่อผู�
 ## Tech Stack
 - Next.js
 - Typescript
+- Prisma โดยใช้ PG Adapter และ Client ด้วย
+- Supabase PostgreSQL
 
 ## Set-up rules
 - ใช้ Package Version Stable ล่าสุด

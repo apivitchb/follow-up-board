@@ -67,3 +67,20 @@
 ### Modified
 - `GEMINI.md` — เพิ่มหัวข้อ `3. Git Commit ทุกครั้งที่จบแต่ละ Session (Always Git Commit)`
 - `docs/step.md` — เพิ่มบันทึก Check-point 4
+
+---
+
+## Check-point 5 — Create /dashboard Page & Sidebar Navigation from Stitch Design
+- **Date:** 2026-12-23 16:28
+- **Summary:** ดึง Design จาก Google Stitch (`Follow-up Board SaaS CRM / Dashboard — Follow-up Board`) ผ่าน Stitch MCP และสร้างหน้า `/dashboard` พร้อม Sidebar Navigation โดยใช้ Mock Data (ยังไม่เชื่อม Database หรือ Authentication)
+
+### Created
+- `src/data/mockDashboard.ts` — TypeScript types และ Mock Data สำหรับการ์ดสรุปสถานะและรายการที่ต้องติดตามวันนี้
+- `src/components/Sidebar.tsx` — Persistent Left Sidebar Navigation พร้อมลิงก์ไปหน้า `/dashboard` และ `/contacts` และสถานะ active ตามเส้นทางปัจจุบัน
+- `src/components/DashboardClient.tsx` — UI หลักของหน้า Dashboard (Top Header, ปุ่มเพิ่มผู้ติดต่อ, การ์ดสรุปจำนวนตามสถานะ 4 ใบ, ตารางรายการที่ต้องติดตามวันนี้ พร้อมฟังก์ชันทำเครื่องหมายว่าสำเร็จแบบ local state)
+- `src/app/dashboard/page.tsx` — หน้า `/dashboard` สำหรับ Next.js App Router
+
+### Modified
+- `src/app/globals.css` — เพิ่ม Design Tokens (สี Light/Dark, Semantic Status, Spacing, Border Radius, Typography, Motion) ตาม `docs/design.md` และ Stitch config
+- `src/app/layout.tsx` — ตั้งค่าฟอนต์ (`Alata`, `Instrument Sans`, `Noto Sans Thai`, `Spline Sans Mono`), Material Symbols Outlined, Dark Mode และเชื่อมต่อ `Sidebar` ในโครงสร้าง layout หลัก
+- `docs/step.md` — เพิ่มบันทึก Check-point 5

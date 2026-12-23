@@ -42,3 +42,5 @@ next-env.d.ts
 
 # local MCP config with API keys
 .agents/plugins/stitch-local/mcp_config.json
+
+/src/generated/prisma
